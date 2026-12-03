@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revisão · Banco de Dados</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--hd:#201f63;--bg:#f1f3f8;--cd:#fff;--tx:#201f63;--tx2:#4a4d6a;--mut:#6c7090;--bd:#dcdff0;--ch:#eceefa;--ok:#1b9457;--oks:#e8f6ee;--no:#c0392b;--nos:#fdeceb;--y:#f2b705;--tl:#1b9a8a;--tls:#e6f4f2;--cb:#1e1d2b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hd:#14153f;--bg:#0d0e1d;--cd:#1a1b33;--tx:#eceefc;--tx2:#c3c6e2;--mut:#9094b8;--bd:#2d2f52;--ch:#262848;--ok:#4cd08a;--oks:#173325;--no:#ff8a7d;--nos:#3a1f24;--tl:#4fd1c0;--tls:#17323a;--cb:#11111c}}
+:root[data-theme="dark"]{--hd:#14153f;--bg:#0d0e1d;--cd:#1a1b33;--tx:#eceefc;--tx2:#c3c6e2;--mut:#9094b8;--bd:#2d2f52;--ch:#262848;--ok:#4cd08a;--oks:#173325;--no:#ff8a7d;--nos:#3a1f24;--tl:#4fd1c0;--tls:#17323a;--cb:#11111c}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--tx2);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hd);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hd);color:#fff;padding:14px 16px 12px}
+.hr{display:flex;align-items:center;gap:8px}.hr b{flex:1;font-size:1rem;letter-spacing:.2px;text-transform:uppercase}
+.chip{background:var(--y);color:#201f63;font-weight:700;border-radius:99px;padding:5px 14px;font-size:.95rem;min-width:52px;text-align:center}
+.chip.late{background:#4a4985;color:#fff}.chip.ic{background:#3a3980;color:#fff;border:0;padding:5px 10px}
+.pb{height:6px;border-radius:9px;background:#4a4985;margin:10px 0 6px;overflow:hidden}.pb i{display:block;height:100%;background:var(--y);transition:width .3s}
+.sub{font-size:.85rem;color:#d7d9f5;min-height:1.2em}
+main{max-width:720px;margin:0 auto;padding:16px 16px 120px}
+h1,h2{color:var(--tx);margin:6px 0 10px;line-height:1.25}h2{font-size:1.2rem}h3{color:var(--tl);font-size:1rem;margin:18px 0 6px}
+p{margin:6px 0}ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:16px;margin:12px 0}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:.75rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:6px 12px;border-radius:99px;background:var(--ch);color:var(--tx)}.tag.t{background:var(--tls);color:var(--tl)}
+button{font:inherit;cursor:pointer;color:var(--tx);background:var(--cd);border:2px solid var(--bd);border-radius:14px;padding:12px 14px}
+.opt{display:flex;gap:12px;width:100%;text-align:left;margin:10px 0;padding:14px;align-items:flex-start;line-height:1.35}
+.opt .l{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ch);color:var(--tx);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.opt.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;word-break:break-word}
+.opt.ok{border-color:var(--ok);background:var(--oks)}.opt.ok .l{background:var(--ok);color:#fff}
+.opt.no{border-color:var(--no);background:var(--nos)}.opt.no .l{background:var(--no);color:#fff}
+.opt:disabled{cursor:default;color:var(--tx)}
+.fb{border-left:5px solid var(--ok);background:var(--oks);border-radius:14px;padding:12px 14px;margin-top:14px}.fb.no{border-color:var(--no);background:var(--nos)}
+.fb .h{display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;color:var(--tx)}.fb .h span{color:var(--ok)}.fb.no .h span{color:var(--no)}
+.fb small{display:block;color:var(--mut);margin-top:6px}
+.cb{background:var(--cb);color:#f1f1fa;border-radius:14px;padding:14px;margin:10px 0;overflow-x:auto;font:.88rem/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+code{background:var(--ch);color:var(--tx);padding:1px 6px;border-radius:6px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+.go{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--bd);z-index:8}
+.go button,.pri{width:100%;max-width:720px;display:block;margin:0 auto;background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700;font-size:1.05rem;padding:16px}
+.pri{margin:16px 0}
+.mod{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin:10px 0;padding:16px}.mod .e{font-size:1.7rem}.mod b{display:block;color:var(--tx)}.mod small{color:var(--mut)}
+.mod .bd{margin-left:auto;background:var(--tls);color:var(--tl);border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.tw{overflow-x:auto;margin:8px 0}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--bd);padding:6px 9px;text-align:left;white-space:nowrap}th{background:var(--ch);color:var(--tx)}
+td.nl{color:var(--no);font-style:italic}tr.hl td{background:var(--oks)}
+.demo{border:2px dashed var(--tl)}.demo .lb{font-weight:700;color:var(--tl);font-size:.8rem;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.bt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bt button{padding:8px 12px;font-size:.9rem;border-radius:99px}.bt button.on{background:var(--tl);border-color:var(--tl);color:#fff}
+select{font:inherit;padding:7px;border-radius:10px;border:2px solid var(--bd);background:var(--cd);color:var(--tx)}
+.big{font-size:2.6rem;font-weight:800;color:var(--tx);text-align:center}.ctr{text-align:center}
+.sec{background:var(--cd);color:var(--tx);border-color:var(--bd);margin:8px 0}
+</style>
+</head>
+<body>
+<header><div class="hr"><b id="ht">Revisão · Banco de dados</b><span class="chip" id="ct" hidden>0s</span><span class="chip" id="cs">0</span><button class="chip ic" id="th" aria-label="Alternar tema">🌓</button></div><div class="pb" id="pbw" hidden><i id="pb"></i></div><div class="sub" id="sb"></div></header>
+<main id="app"></main>
+<div class="go" id="go" hidden><button id="gb"></button></div>
+<script>
+const $=id=>document.getElementById(id);
+const tbl=(h,rows,hl)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr class="${hl&&hl(i,r)?'hl':''}">${r.map(c=>c===null?'<td class="nl">NULL</td>':`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const EMP=[["Ana","ANALISTA",3000],["Bia","ANALISTA",2000],["Caio","VENDEDOR",1500],["Duda","VENDEDOR",1000],["Edu","GERENTE",4000]];
+const CL=[[1,"Ana"],[2,"Bia"],[3,"Caio"]],PD=[[10,1,"Notebook"],[11,1,"Mouse"],[12,2,"Teclado"],[13,9,"Monitor"]];
+
+/* ---------- demos ---------- */
+let aF='SUM',aG=0,aH=0;
+function dAgg(f,g,h){if(f)aF=f;if(g!==undefined)aG=g;if(h!==undefined)aH=h;
+ const v=EMP.map(r=>r[2]),sum=a=>a.reduce((x,y)=>x+y,0);
+ const calc=a=>aF=='SUM'?sum(a):aF=='MAX'?Math.max(...a):aF=='MIN'?Math.min(...a):aF=='AVG'?sum(a)/a.length:a.length;
+ const E=aF=='COUNT'?'COUNT(*)':aF+'(SAL)';let sql,out;
+ if(!aG){sql=`SELECT ${E} FROM EMP;`;out=tbl([E],[[calc(v)]])}
+ else{let rows=[...new Set(EMP.map(r=>r[1]))].map(j=>[j,calc(EMP.filter(r=>r[1]==j).map(r=>r[2]))]);
+  if(aH)rows=rows.filter(r=>r[1]>aH);
+  sql=`SELECT JOB, ${E}\nFROM EMP\nGROUP BY JOB${aH?`\nHAVING ${E} &gt; ${aH}`:''};`;out=tbl(['JOB',E],rows)}
+ $('dagg').innerHTML=`<div class="lb">🧪 Demonstração interativa</div><p>Tabela EMP:</p>${tbl(['NOME','JOB','SAL'],EMP)}
+ <div class="bt">${['SUM','MAX','MIN','AVG','COUNT'].map(x=>`<button class="${x==aF?'on':''}" onclick="dAgg('${x}')">${x}</button>`).join('')}</div>
+ <div class="bt"><button class="${aG?'on':''}" onclick="dAgg(0,${aG?0:1})">GROUP BY JOB</button>${aG?`<select onchange="dAgg(0,undefined,+this.value)">${[0,1500,2000,2500].map(x=>`<option value="${x}" ${x==aH?'selected':''}>${x?'HAVING &gt; '+x:'sem HAVING'}</option>`).join('')}</select>`:''}</div>
+ <div class="cb">${sql}</div>${out}`}
+let jT='INNER';
+function dJoin(t){if(t)jT=t;const m=[],uc=[],up=[];
+ CL.forEach(c=>{const ps=PD.filter(p=>p[1]==c[0]);ps.length?ps.forEach(p=>m.push([c[1],p[2]])):uc.push([c[1],null])});
+ PD.forEach(p=>{if(!CL.some(c=>c[0]==p[1]))up.push([null,p[2]])});
+ const rows=jT=='INNER'?m:jT=='LEFT'?[...m,...uc]:jT=='RIGHT'?[...m,...up]:[...m,...uc,...up];
+ $('djoin').innerHTML=`<div class="lb">🧪 Demonstração interativa</div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:130px"><b>Clientes</b>${tbl(['ID','Nome'],CL)}</div><div style="flex:2;min-width:200px"><b>Pedidos</b>${tbl(['ID','ClienteID','Produto'],PD)}</div></div>
+ <p class="mut" style="color:var(--mut)">O pedido 13 aponta para um cliente que não existe; o cliente Caio não tem pedidos.</p>
+ <div class="bt">${['INNER','LEFT','RIGHT','FULL OUTER'].map(x=>`<button class="${x.split(' ')[0]==jT?'on':''}" onclick="dJoin('${x.split(' ')[0]}')">${x} JOIN</button>`).join('')}</div>
+ <div class="cb">SELECT c.Nome, p.Produto\nFROM Clientes c\n${jT=='FULL'?'FULL OUTER':jT} JOIN Pedidos p\n  ON c.ID = p.ClienteID;</div><p><b>${rows.length} linhas:</b></p>${tbl(['Nome','Produto'],rows)}`}
+let uD=0;
+function dUpd(x){if(x!==undefined)uD=x;const R=[[1,"Ana","Ativo"],[2,"Bia","Ativo"],[3,"Caio","Ativo"]].map(r=>[...r]);
+ if(uD==1)R[2][2]="Inativo";if(uD==2)R.forEach(r=>r[2]="Inativo");
+ $('dupd').innerHTML=`<div class="lb">🧪 Demonstração interativa</div><p>Tabela Clientes. Execute um comando:</p>
+ <div class="bt"><button class="${uD==1?'on':''}" onclick="dUpd(1)">UPDATE com WHERE</button><button class="${uD==2?'on':''}" onclick="dUpd(2)">UPDATE sem WHERE</button><button onclick="dUpd(0)">↺ Resetar</button></div>
+ <div class="cb">${uD==2?"UPDATE Clientes\nSET Status = 'Inativo';":uD==1?"UPDATE Clientes\nSET Status = 'Inativo'\nWHERE ID = 3;":'-- escolha um comando acima'}</div>${tbl(['ID','Nome','Status'],R,(i,r)=>uD&&r[2]=='Inativo')}${uD==2?'<p><b>⚠️ Todas as linhas foram alteradas!</b></p>':''}`}
+
+/* ---------- conteúdo ---------- */
+const M=[
+{n:"Fundamentos",e:"🧱",d:"SGBD, tabelas, chaves, NULL e modelagem",init(){},
+ex:`<h3>SGBD</h3><p>Sistema Gerenciador de Banco de Dados (MySQL, PostgreSQL, Oracle): <b>cria, gerencia e armazena</b> os dados, garantindo <b>segurança, integridade e controle de acesso</b>. Ele não é sistema operacional, compilador nem ferramenta de interface.</p>
+<h3>Anatomia de uma tabela</h3>
+<div class="card demo"><div class="lb">🔍 Demonstração</div><p>Tabela <code>Funcionarios</code> (🔑 = chave primária, 🔗 = chave estrangeira):</p>
+${tbl(['🔑 ID','Nome','🔗 DeptoID','Salario'],[[1,'Ana',10,3000],[2,'Bia',20,2000],[3,'Caio',null,1500]],i=>i==1)}
+<ul><li><b>Colunas</b> (ID, Nome...) = <b>atributos</b> ou campos</li><li><b>Linhas</b> = <b>tuplas</b> ou registros (a linha em verde é uma tupla)</li><li>Esta tabela tem <b>3 tuplas</b> e <b>4 atributos</b></li><li><b>NULL</b> = valor ausente/desconhecido/não se aplica (não é zero nem espaço em branco)</li></ul>
+<p>O <code>DeptoID</code> aponta para a chave primária da tabela <code>Departamentos</code>:</p>${tbl(['🔑 ID','Nome'],[[10,'TI'],[20,'Vendas']])}</div>
+<h3>Chaves</h3><ul><li><b>PRIMARY KEY:</b> identifica cada linha de forma única</li><li><b>FOREIGN KEY:</b> relaciona duas tabelas e garante a <b>integridade referencial</b></li></ul>
+<h3>Níveis de modelagem</h3>${tbl(['Modelo','O que define'],[['Conceitual','Visão geral do negócio'],['Lógico','Tabelas e relacionamentos'],['Físico','Tipos (VARCHAR, INT, DATE), índices, detalhes do SGBD']])}`,
+q:[["MARCAR","Qual é a função principal de um SGBD?","",["Criar, gerenciar e armazenar dados, garantindo segurança, integridade e acesso","Desenvolver interfaces gráficas e relatórios visuais","Controlar o hardware para acelerar a rede","Compilar código C++, Java e Python"],"MySQL, PostgreSQL e Oracle organizam os dados e controlam quem os acessa.",100],
+["MARCAR","Em um banco relacional, uma linha da tabela é chamada tecnicamente de:","",["Tupla (ou registro)","Atributo","Domínio","Entidade abstrata"],"Linha = tupla/registro. Coluna = atributo/campo.",100],
+["MARCAR","As colunas de uma tabela representam as características dos objetos. Elas são chamadas de:","",["Atributos (ou campos)","Tuplas","Registros","Instâncias"],"Colunas descrevem características; as linhas é que são tuplas/registros.",100],
+["MARCAR","Qual restrição garante que cada linha seja única e identificável?","",["Chave primária (PRIMARY KEY)","Chave estrangeira (FOREIGN KEY)","View","Check constraint"],"A chave estrangeira relaciona tabelas; a view é uma tabela virtual; o check valida regras.",100],
+["MARCAR","A chave estrangeira serve principalmente para:","",["Relacionar duas tabelas, garantindo integridade referencial","Criptografar dados sensíveis","Acelerar buscas textuais","Unir bancos de servidores diferentes"],"Ela conecta tabelas e garante que os dados relacionados existam.",100],
+["MARCAR","Qual valor indica informação ausente, desconhecida ou que não se aplica?","",["NULL","ZERO","EMPTY","BLANK"],"ZERO é um número válido; BLANK é só espaço. NULL significa sem valor.",100],
+["MARCAR","Em qual modelo definimos tipos como VARCHAR, INT e DATE para o SGBD escolhido?","",["Modelo físico","Modelo conceitual","Modelo lógico","Modelo de fluxo de dados"],"Conceitual = negócio; lógico = tabelas e relações; físico = tipos, índices e detalhes do SGBD.",100],
+["PREVER A SAÍDA","A tabela Alunos(ID, Nome, Curso, Nota) tem 3 linhas preenchidas. Quantas tuplas e atributos ela possui?","",["3 tuplas e 4 atributos","4 tuplas e 3 atributos","3 tuplas e 3 atributos","12 tuplas e 1 atributo"],"Linhas = tuplas (3); colunas = atributos (4).",150]]},
+
+{n:"Comandos SQL",e:"⌨️",d:"SELECT, INSERT, UPDATE, DELETE, DROP",init:()=>dUpd(0),
+ex:`<h3>Resumo dos comandos</h3>${tbl(['Comando','Para quê'],[['SELECT','Consultar dados'],['INSERT INTO','Inserir uma nova linha'],['UPDATE','Alterar dados já existentes'],['DELETE','Excluir linhas (com WHERE escolhe quais)'],['DROP TABLE','Excluir a tabela inteira (estrutura + dados)'],['ALTER TABLE','Alterar a estrutura da tabela']])}
+<p class="mut" style="color:var(--mut)"><code>TRUNCATE</code> remove todas as linhas mas mantém a tabela. <code>ALTER TABLE</code> muda a estrutura, não os dados.</p>
+<h3>Exemplos</h3><div class="cb">SELECT * FROM Clientes;\nINSERT INTO Clientes (ID, Nome) VALUES (4, 'Duda');\nUPDATE Clientes SET Status = 'Inativo' WHERE ID = 3;\nDELETE FROM Clientes WHERE ID = 4;\nDROP TABLE Clientes;</div>
+<h3>⚠️ O perigo de esquecer o WHERE</h3><p>Sem <code>WHERE</code>, o <code>UPDATE</code> (e o <code>DELETE</code>) afeta <b>todas</b> as linhas. O comando é válido e o banco não avisa. Veja:</p><div class="card demo" id="dupd"></div>`,
+q:[["MARCAR","Qual comando consulta dados de uma ou mais tabelas?","",["SELECT","GET","SEARCH","EXTRACT"],"SELECT é o comando de consulta. GET e SEARCH não existem no SQL padrão.",100],
+["MARCAR","Qual comando adiciona um novo registro a uma tabela?","",["INSERT INTO","ADD ROW","APPEND","CREATE"],"INSERT INTO insere linhas. CREATE cria objetos (como tabelas).",100],
+["MARCAR","Qual comando modifica dados que já existem em uma tabela?","",["UPDATE","ALTER TABLE","CHANGE","REPLACE"],"UPDATE altera dados; ALTER TABLE altera a estrutura.",100],
+["MARCAR","Para remover a tabela inteira (linhas, colunas, índices e definição), usa-se:","",["DROP TABLE","DELETE","TRUNCATE","REMOVE"],"DELETE remove linhas e TRUNCATE esvazia a tabela, mas só DROP TABLE a elimina.",100],
+["PREVER A SAÍDA","A tabela Clientes tem 3 linhas. O que acontece ao executar:","UPDATE Clientes\nSET Status = 'Inativo';",["Todos os 3 clientes ficam 'Inativo'","Só o primeiro cliente é alterado","Erro de sintaxe por falta do WHERE","O banco cancela por integridade referencial"],"Sem WHERE, o UPDATE atinge todas as linhas da tabela.",150],
+["COMPLETAR","Complete o comando para inserir um cliente:","____ INTO Clientes (ID, Nome)\nVALUES (4, 'Duda');",["INSERT","UPDATE","SELECT","DROP"],"INSERT INTO + VALUES adiciona uma nova linha.",100],
+["COMPLETAR","Complete para alterar apenas o cliente de ID 3:","UPDATE Clientes\nSET Status = 'Inativo'\n____ ID = 3;",["WHERE","HAVING","GROUP BY","ORDER BY"],"WHERE filtra as linhas que serão afetadas.",100]]},
+
+{n:"Agregação",e:"📊",d:"SUM, MAX, MIN, AVG, COUNT, GROUP BY e HAVING",init:()=>dAgg(),
+ex:`<h3>Funções de agregação</h3><p>Resumem várias linhas em um único valor. <code>SUM</code> soma, <code>MAX</code> maior, <code>MIN</code> menor, <code>AVG</code> média e <code>COUNT</code> conta linhas.</p>
+<p style="color:var(--mut)">Não existem <code>TOTAL</code>, <code>TOP</code>, <code>HIGH</code>, <code>LOW</code> ou <code>MEDIAN</code> padrão. <code>UPPER</code>/<code>LOWER</code> são de texto.</p>
+<h3>GROUP BY e HAVING</h3><ul><li><b>GROUP BY</b> agrupa linhas iguais para calcular por grupo</li><li><b>WHERE</b> filtra <b>linhas</b> antes de agrupar e não aceita agregação</li><li><b>HAVING</b> filtra <b>grupos</b> depois do GROUP BY</li></ul>
+<p>Ordem: <code>SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY</code></p>
+<h3>Teste você mesmo</h3><div class="card demo" id="dagg"></div>`,
+q:[["MARCAR","Qual o total de salários pagos pela empresa?","",["SELECT SUM(SAL) FROM EMP;","SELECT COUNT(SAL) FROM EMP;","SELECT TOTAL(SAL) FROM EMP;","SELECT AVG(SAL) FROM EMP;"],"SUM soma. COUNT conta, AVG tira a média e TOTAL não é padrão.",100],
+["MARCAR","Qual o maior salário da empresa?","",["SELECT MAX(SAL) FROM EMP;","SELECT TOP(SAL) FROM EMP;","SELECT HIGH(SAL) FROM EMP;","SELECT BIGGEST(SAL) FROM EMP;"],"MAX retorna o maior valor da coluna.",100],
+["MARCAR","Qual o menor salário da empresa?","",["SELECT MIN(SAL) FROM EMP;","SELECT LOWER(SAL) FROM EMP;","SELECT LOW(SAL) FROM EMP;","SELECT BOTTOM(SAL) FROM EMP;"],"MIN retorna o menor valor. LOWER é função de texto.",100],
+["MARCAR","Quantos funcionários existem em cada cargo?","",["SELECT JOB, COUNT(*) FROM EMP GROUP BY JOB;","SELECT JOB, SUM(*) FROM EMP GROUP BY JOB;","SELECT JOB, COUNT(*) FROM EMP ORDER BY JOB;","SELECT COUNT(JOB) FROM EMP HAVING JOB;"],"Contar por grupo = COUNT(*) + GROUP BY. SUM(*) é inválido e ORDER BY só ordena.",100],
+["MARCAR","Quais cargos têm média salarial superior a R$ 2.000?","",["SELECT JOB, AVG(SAL) FROM EMP GROUP BY JOB HAVING AVG(SAL) &gt; 2000;","SELECT JOB, AVG(SAL) FROM EMP WHERE AVG(SAL) &gt; 2000 GROUP BY JOB;","SELECT JOB, SUM(SAL) FROM EMP GROUP BY JOB HAVING SUM(SAL) &gt; 2000;","SELECT JOB, AVG(SAL) FROM EMP ORDER BY JOB HAVING SAL &gt; 2000;"],"Filtro sobre agregação de grupos usa HAVING. WHERE não aceita funções de agregação.",150],
+["MARCAR","Qual cláusula filtra o resultado de uma agregação depois do GROUP BY?","",["HAVING","WHERE","LIKE","FILTER"],"WHERE filtra antes de agrupar; HAVING filtra os grupos.",100],
+["PREVER A SAÍDA","A tabela EMP tem salários 1000, 2000 e 3000. O que retorna?","SELECT AVG(SAL) FROM EMP;",["2000","3000","6000","1000"],"(1000 + 2000 + 3000) / 3 = 2000.",100],
+["COMPLETAR","Complete para contar funcionários por cargo:","SELECT JOB, COUNT(*)\nFROM EMP\n____ JOB;",["GROUP BY","ORDER BY","HAVING","WHERE"],"GROUP BY separa as linhas por cargo.",100],
+["COMPLETAR","Complete para manter só cargos com média &gt; 2000:","SELECT JOB, AVG(SAL)\nFROM EMP\nGROUP BY JOB\n____ AVG(SAL) > 2000;",["HAVING","WHERE","ORDER BY","LIKE"],"Condição sobre AVG, que é agregação, entra no HAVING.",150]]},
+
+{n:"JOINs",e:"🔗",d:"INNER, LEFT, RIGHT, FULL OUTER e aliases",init:()=>dJoin(),
+ex:`<h3>Para que serve o JOIN</h3><p>Combina dados de <b>tabelas relacionadas</b> em uma só consulta, ligando-as por uma condição <code>ON</code> (normalmente chave estrangeira = chave primária). Por isso é fundamental: os dados ficam separados em tabelas, e o JOIN os reúne.</p>
+${tbl(['Tipo','Retorna'],[['INNER JOIN','Apenas linhas com correspondência nas duas tabelas'],['LEFT JOIN','Todas da tabela da esquerda + correspondências'],['RIGHT JOIN','Todas da tabela da direita + correspondências'],['FULL OUTER JOIN','Todas de ambas as tabelas'],['CROSS JOIN','Produto cartesiano (todas as combinações)']])}
+<h3>Aliases e boas práticas</h3><p>Aliases (<code>Clientes c</code>) encurtam nomes e <b>facilitam a leitura do SQL</b>. Boa prática: <b>evitar SELECT *</b>, usar aliases e nunca omitir a condição de ligação.</p>
+<h3>Veja cada JOIN funcionando</h3><div class="card demo" id="djoin"></div>`,
+q:[["MARCAR","Qual a finalidade do JOIN?","",["Combinar tabelas relacionadas","Apagar duplicados","Criar chaves primárias","Ordenar resultados"],"JOIN reúne dados de tabelas relacionadas em uma consulta.",100],
+["MARCAR","Qual JOIN traz apenas as linhas com correspondência nas duas tabelas?","",["INNER JOIN","LEFT JOIN","FULL OUTER JOIN","CROSS JOIN"],"INNER JOIN descarta linhas sem par. CROSS JOIN gera todas as combinações.",100],
+["MARCAR","Qual JOIN traz todos os registros da tabela da esquerda?","",["LEFT JOIN","INNER JOIN","RIGHT JOIN","UNION ALL"],"LEFT JOIN mantém todas as linhas da esquerda, mesmo sem correspondência.",100],
+["MARCAR","Qual JOIN traz todos os registros da tabela da direita?","",["RIGHT JOIN","LEFT JOIN","INNER JOIN","SELF JOIN"],"RIGHT JOIN é o espelho do LEFT JOIN.",100],
+["MARCAR","O que o FULL OUTER JOIN retorna?","",["Todos os registros de ambas as tabelas","Apenas registros sem par","Apenas a primeira linha","Apenas a tabela da esquerda"],"Retorna correspondências e também as linhas sem par dos dois lados.",100],
+["MARCAR","Qual a função dos aliases em uma consulta?","",["Facilitar a leitura do SQL","Criptografar senhas","Substituir a condição ON","Bloquear consultas"],"Aliases dão nomes curtos às tabelas/colunas e deixam o SQL mais legível.",100],
+["MARCAR","Qual é uma boa prática recomendada em consultas com JOIN?","",["Evitar SELECT * e usar aliases","Usar SELECT * e evitar aliases","Omitir as condições de ligação","Usar só FULL OUTER JOIN"],"Liste as colunas necessárias e use aliases; sem ON o resultado vira um produto cartesiano.",100],
+["MARCAR","Por que os JOINs são fundamentais?","",["Reúnem dados de tabelas relacionadas","Dispensam tabelas no banco","Substituem o SQL por planilhas","Funcionam só em tabela única"],"Dados normalizados ficam em várias tabelas; o JOIN os reúne.",100],
+["PREVER A SAÍDA","Com as tabelas da demonstração (3 clientes, 4 pedidos, 3 pares cliente-pedido), quantas linhas retorna?","SELECT c.Nome, p.Produto\nFROM Clientes c\nINNER JOIN Pedidos p\n  ON c.ID = p.ClienteID;",["3 linhas","4 linhas","5 linhas","7 linhas"],"Só as correspondências: Ana-Notebook, Ana-Mouse e Bia-Teclado.",150],
+["PREVER A SAÍDA","Mesmas tabelas. Quantas linhas retorna?","SELECT c.Nome, p.Produto\nFROM Clientes c\nLEFT JOIN Pedidos p\n  ON c.ID = p.ClienteID;",["4 linhas","3 linhas","5 linhas","7 linhas"],"As 3 correspondências + Caio (sem pedido, Produto = NULL).",150],
+["PREVER A SAÍDA","Mesmas tabelas. Quantas linhas retorna?","SELECT c.Nome, p.Produto\nFROM Clientes c\nFULL OUTER JOIN Pedidos p\n  ON c.ID = p.ClienteID;",["5 linhas","3 linhas","4 linhas","7 linhas"],"3 correspondências + Caio (sem pedido) + pedido Monitor (sem cliente).",150],
+["COMPLETAR","Complete para trazer só clientes que possuem pedidos:","SELECT c.Nome, p.Produto\nFROM Clientes c\n____ Pedidos p\n  ON c.ID = p.ClienteID;",["INNER JOIN","LEFT JOIN","FULL OUTER JOIN","GROUP BY"],"INNER JOIN mantém apenas quem tem correspondência.",100]]}
+];
+
+/* ---------- motor ---------- */
+let G={score:0,done:{}},Q=[],n=0,t0=0,tm=0,cur=null,mi=0;
+const L='ABCDE',sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const setH=(sub,prog)=>{$('sb').textContent=sub;$('pbw').hidden=prog==null;if(prog!=null)$('pb').style.width=prog+'%';$('ct').hidden=true;$('go').hidden=true;clearInterval(tm);$('cs').textContent=G.score};
+const show=h=>{$('app').innerHTML=h;scrollTo(0,0)};
+function home(){setH('Leia a explicação, veja a demonstração e depois responda.');
+ show(`<h1>Escolha um módulo</h1><p>Em cada módulo você estuda primeiro e só depois responde. Quanto mais rápido acertar (até 30s), mais pontos de bônus.</p>`+
+ M.map((m,i)=>`<button class="card mod" onclick="study(${i})"><span class="e">${m.e}</span><span><b>${m.n}</b><small>${m.d} · ${m.q.length} questões</small></span>${G.done[i]!=null?`<span class="bd">${G.done[i]}/${m.q.length}</span>`:''}</button>`).join('')+
+ `<button class="card mod" onclick="start(-1)"><span class="e">🏆</span><span><b>Desafio geral</b><small>Todas as questões embaralhadas (estude os módulos antes)</small></span></button>`)}
+function study(i){mi=i;const m=M[i];setH(m.n+' · explicação');show(`<div class="tags"><span class="tag">Passo 1 de 2</span><span class="tag t">Explicação</span></div><h2>${m.e} ${m.n}</h2><div class="card">${m.ex}</div><button class="pri" onclick="start(${i})">Entendi, ir para as questões →</button><button class="sec card" style="width:100%" onclick="home()">← Voltar aos módulos</button>`);m.init()}
+function start(i){mi=i;G.score=0;G.ok=0;Q=(i<0?M.flatMap(m=>m.q.map(q=>[...q,m.n])):sh(M[i].q.map(q=>[...q,M[i].n])));if(i<0)Q=sh(Q);n=0;ask()}
+function ask(){const q=Q[n];cur={q,o:sh(q[3].map((t,k)=>({t,c:k==0}))),done:0};
+ setH(`${q[6]} · questão ${n+1} de ${Q.length}`,n/Q.length*100);$('ct').hidden=false;$('ct').className='chip';$('ct').textContent='0s';
+ t0=Date.now();tm=setInterval(()=>{const s=(Date.now()-t0)/1000|0;$('ct').textContent=s+'s';$('ct').className='chip'+(s>30?' late':'')},250);
+ const mono=q[0]=='COMPLETAR'||/^SELECT/.test(q[3][0]);
+ show(`<div class="card"><div class="tags"><span class="tag">${q[6]}</span><span class="tag t">${q[0]}</span></div><h2>${q[1]}</h2>${q[2]?`<div class="cb">${q[2].replace(/</g,'&lt;')}</div>`:''}
+ ${cur.o.map((o,k)=>`<button class="opt ${mono?'m':''}" onclick="pick(${k})"><span class="l">${L[k]}</span><span>${o.t}</span></button>`).join('')}<div id="fb"></div></div>`)}
+function pick(k){if(cur.done)return;cur.done=1;clearInterval(tm);const s=(Date.now()-t0)/1000|0,ok=cur.o[k].c,bn=ok&&s<30?Math.round((30-s)*5/3):0,pts=ok?cur.q[5]+bn:0;
+ G.score+=pts;if(ok)G.ok=(G.ok||0)+1;$('cs').textContent=G.score;
+ document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(cur.o[j].c)b.classList.add('ok');else if(j==k)b.classList.add('no')});
+ $('fb').innerHTML=`<div class="fb ${ok?'':'no'}"><div class="h">${ok?'Isso!':'Quase!'}<span>${ok?'+'+pts:'+0'}</span></div><p>${cur.q[4]}</p><small>${s}s — ${ok?(bn?bn+' de bônus pela velocidade':'sem bônus, passou dos 30s'):'resposta correta destacada em verde'}</small></div>`;
+ const last=n==Q.length-1;$('gb').textContent=last?'Ver resultado':'Continuar';$('gb').onclick=()=>{n++;last?fim():ask()};$('go').hidden=false;scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
+function fim(){setH('Resultado',100);const t=Q.length,p=G.ok/t;if(mi>=0&&(G.done[mi]==null||G.ok>G.done[mi]))G.done[mi]=G.ok;
+ show(`<div class="card ctr"><p>${mi>=0?M[mi].n:'Desafio geral'}</p><div class="big">${G.score} pts</div><p><b>${G.ok}/${t}</b> acertos · ${Math.round(p*100)}%</p><p>${p==1?'Perfeito! 🎉':p>=.7?'Mandou bem! Reveja o que errou.':'Vale reler a explicação e tentar de novo.'}</p></div>
+ <button class="pri" onclick="start(${mi})">🔁 Refazer</button>${mi>=0?`<button class="sec card" style="width:100%" onclick="study(${mi})">📖 Rever explicação</button>`:''}<button class="sec card" style="width:100%" onclick="home()">Módulos</button>`)}
+$('th').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
+home();
+</script>
+</body>
+</html>
